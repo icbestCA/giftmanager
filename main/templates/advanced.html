@@ -259,24 +259,49 @@
     </details>
 
     <details class="settings-group">
-        <summary>
-            <span><i class="fas fa-language mr-2"></i> {{ _('Language') }}</span>
-        </summary>
-        <div class="settings-group-body">
-            <form method="post" action="{{ url_for('update_language') }}">
-                <p class="mb-2">{{ _('Select the language used throughout the application. This overrides the browser language.') }}</p>
-                <label for="language" class="block sec-text font-medium">{{ _('Language') }}</label>
-                <select id="language" name="language" class="p-3 w-full border rounded-lg inputer">
-                    {% for code, name in available_languages %}
-                        <option value="{{ code }}" {% if current_language == code %}selected{% endif %}>{{ name }}</option>
-                    {% endfor %}
-                </select>
-                <button type="submit" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
-                    {{ _('Save') }}
-                </button>
-            </form>
-        </div>
-    </details>
+    <summary>
+        <span><i class="fas fa-language mr-2"></i> {{ _('Language') }}</span>
+    </summary>
+    <div class="settings-group-body">
+        <form method="post" action="{{ url_for('update_language') }}">
+            <p class="mb-2">
+                {{ _('Select the language used throughout the application. This overrides the browser language.') }}
+            </p>
+
+            <label for="language" class="block sec-text font-medium">
+                {{ _('Language') }}
+            </label>
+            <select id="language" name="language" class="p-3 w-full border rounded-lg inputer">
+                {% for code, name in available_languages %}
+                    <option value="{{ code }}" {% if current_language == code %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <p class="text-sm text-gray-500 mt-3">
+                Translations may not be perfect, as English is the main language of the application. If you spot an error, please
+                <a href="https://github.com/icbestCA/giftmanager/issues/new"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="text-blue-500 hover:underline">
+                    open a new issue on GitHub
+                </a>
+                or write to
+                <a href="mailto:hi@icbest.ca?subject=Translation%20contribution"
+                   class="text-blue-500 hover:underline">
+                    hi@icbest.ca
+                </a>
+                to contribute to the translations.
+            </p>
+
+            <button type="submit" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+                {{ _('Save') }}
+            </button>
+        </form>
+    </div>
+</details>
+
 </div>
 {% endblock %}
 

@@ -1,6 +1,6 @@
 from flask import Flask, abort, render_template, request, redirect, url_for, session, flash, make_response, get_flashed_messages, request, jsonify, send_from_directory
-import requests
 import smtplib
+import requests
 import ssl
 import string
 from email.headerregistry import Address
@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from authlib.integrations.flask_client import OAuth
-import json, subprocess, secrets
+import json, secrets
 import os
 import random
 import re
@@ -83,6 +83,13 @@ _SETTINGS_DEFAULTS = {
     "HIDE_PURCHASER": "user_choice",
     "DELETED_IDEA_EMAIL_SUBJECT": "IDEAS DELETED",
     "DELETED_IDEA_EMAIL_BODY": "This idea, '{idea_name}', has been deleted but you already BOUGHT IT.",
+    "SECRET_SANTA_EMAIL_SUBJECT": "Your Secret Santa assignment is ready!",
+    "SECRET_SANTA_EMAIL_BODY": (
+        "Hi {recipient_name},\n\n"
+        "You've been added to the Secret Santa pool \"{pool_name}\".\n"
+        "You're buying a gift for: {giftee_name}\n\n"
+        "Happy gifting!"
+    ),
 }
 
 def _parse_dotenv_file(path: Path) -> dict:
@@ -266,6 +273,13 @@ def login_required(f):
         
         return f(*args, **kwargs)
     return decorated_function
+
+@app.after_request
+def drop_unread_flashes(response):
+    if response.status_code == 200 and response.mimetype == 'text/html':
+        session.pop('_flashes', None)
+    return response
+
 
 def admin_required(f):
     @wraps(f)
@@ -1107,7 +1121,7 @@ def dashboard():
         'avatar': current_user.get('avatar', None)
     }
 
-    app_version = "v2.9.0"
+    app_version = "v2.10.0"
     
     # Get assigned users if available in the current user's data
     assigned_users = current_user.get('assigned_users', None)
@@ -1719,220 +1733,613 @@ def verify_password(hash, password):
         return False
 
 
+
+#  Secret Santa Start
+
+_SANTA_HISTORY_KIND = 'secret_santa_history'
+
+
 def is_valid_pool_name(name):
     return bool(re.match(r'^[a-zA-Z0-9_-]+$', name))
 
-def create_secret_santa_assignments(participants, exclusions):
 
-  #  Returns (assignments, error_message) or (None, error) if impossible.
+# ---- small helpers ---------------------------------------------------------
 
-    participants = list(participants)
-    
-    # Build bidirectional exclusion set
+def _santa_pool_metadata(users, pool_name):
+    for user in users:
+        metadata = user.get('secret_santa_pool_metadata', {}).get(pool_name)
+        if isinstance(metadata, dict):
+            return metadata
+    return {}
+
+
+def _santa_read_instructions(users, pool_name):
+    return str(
+        _santa_pool_metadata(users, pool_name).get('instructions') or ''
+    )
+
+
+def _santa_pool_created_at(users, pool_name):
+    return str(
+        _santa_pool_metadata(users, pool_name).get('created_at') or ''
+    )
+
+
+def _santa_pool_names(users):
+    names = set()
+    for user in users:
+        names.update(user.get('assigned_users', {}).keys())
+    return sorted(names)
+
+
+def _santa_pool_pairings(users, pool_name):
+    pairings = {}
+    for user in users:
+        target = user.get('assigned_users', {}).get(pool_name)
+        if target:
+            pairings[user['username']] = target
+    return pairings
+
+
+def _santa_user_list(users):
+    return [
+        {'username': user['username'], 'name': user.get('full_name') or user['username']}
+        for user in users
+    ]
+
+
+def _santa_split_pair(raw):
+    """Split 'a->b', 'a => b', 'a:b', 'a,b', 'a;b' or 'a-b' into (a, b)."""
+    if not raw:
+        return None, None
+    text = str(raw).strip()
+    if not text:
+        return None, None
+    for sep in ('->', '=>', '→'):
+        if sep in text:
+            giver, receiver = text.split(sep, 1)
+            return giver.strip(), receiver.strip()
+    for sep in ('\t', ';', ',', ':', '|'):
+        if sep in text:
+            giver, receiver = text.split(sep, 1)
+            return giver.strip(), receiver.strip()
+    if '-' in text:
+        giver, receiver = text.split('-', 1)
+        return giver.strip(), receiver.strip()
+    return None, None
+
+
+def _santa_exclusion_set(participants, pairs):
+    """Bidirectional (giver, receiver) set from any mix of accepted shapes."""
+    pset = set(participants)
     excluded = set()
-    for pair in exclusions:
-        if '-' in pair:
-            a, b = pair.split('-')[:2]
-            a, b = a.strip(), b.strip()
-            if a and b and a in participants and b in participants:
-                excluded.add((a, b))
-                excluded.add((b, a))
-    
-    # Quick feasibility check
-    for person in participants:
-        possible = [p for p in participants 
-                   if p != person and (person, p) not in excluded]
-        if not possible:
-            person = get_full_name(person)
-            return None, f"{person} has no possible recipients"
-    
-    # Try to find valid assignments (maximum 50,000 attempts)
-    for attempt in range(50000):
-        # Shuffle and create circular assignment
-        receivers = participants[:]
+    for item in pairs or []:
+        a = b = None
+        if isinstance(item, dict):
+            a = str(item.get('giver', '')).strip()
+            b = str(item.get('receiver', '')).strip()
+        elif isinstance(item, (list, tuple)):
+            if len(item) >= 2:
+                a, b = str(item[0]).strip(), str(item[1]).strip()
+        elif isinstance(item, str):
+            a, b = _santa_split_pair(item)
+        if a and b and a != b and a in pset and b in pset:
+            excluded.add((a, b))
+            excluded.add((b, a))
+    return excluded
+
+
+# ---- generation ------------------------------------------------------------
+
+def _santa_sample(participants, excluded, attempts=3000):
+    receivers = participants[:]
+    for attempt in range(attempts):
         random.shuffle(receivers)
-        
-        # Check if this permutation works
-        assignments = {}
-        valid = True
-        
         for giver, receiver in zip(participants, receivers):
-            # No self-gifting and no excluded pairs
             if giver == receiver or (giver, receiver) in excluded:
-                valid = False
                 break
-            assignments[giver] = receiver
-        
-        # If valid and everyone has unique assignments
-        if valid and len(set(assignments.values())) == len(participants):
-            # Final verification
-            for giver, receiver in assignments.items():
-                if (giver, receiver) in excluded:
-                    return None, f"Unexpected exclusion violation: {giver} → {receiver}"
-            return assignments, None
-    
-    return None, "Could not find valid assignments after many attempts"
+        else:
+            return dict(zip(participants, receivers))
+    return None
+
+
+def _santa_matching(participants, excluded):
+    adjacency = {}
+    for giver in participants:
+        options = [r for r in participants if r != giver and (giver, r) not in excluded]
+        if not options:
+            return None
+        random.shuffle(options)
+        adjacency[giver] = options
+
+    owner = {}
+
+    def assign(giver, seen):
+        for receiver in adjacency[giver]:
+            if receiver in seen:
+                continue
+            seen.add(receiver)
+            current = owner.get(receiver)
+            if current is None or assign(current, seen):
+                owner[receiver] = giver
+                return True
+        return False
+
+    order = participants[:]
+    random.shuffle(order)
+    for giver in order:
+        if not assign(giver, set()):
+            return None
+    return {giver: receiver for receiver, giver in owner.items()}
+
+
+def _santa_find(participants, excluded):
+    for person in participants:
+        if not any(p != person and (person, p) not in excluded for p in participants):
+            return None, _('%(name)s has no possible recipients', name=get_full_name(person))
+    assignments = _santa_sample(participants, excluded)
+    if assignments is None:
+        assignments = _santa_matching(participants, excluded)
+    if assignments is None:
+        return None, _('No valid assignment exists with the current rules')
+    return assignments, None
+
+
+def create_secret_santa_assignments(participants, exclusions):
+    """Kept for compatibility. Returns (assignments, error)."""
+    participants = list(dict.fromkeys(participants))
+    return _santa_find(participants, _santa_exclusion_set(participants, exclusions))
+
+
+def validate_manual_assignments(participants, assignments, exclusions):
+    """Return a list of human-readable problems (empty list == valid)."""
+    problems = []
+    pset = set(participants)
+    excluded = _santa_exclusion_set(participants, exclusions)
+
+    missing = [p for p in participants if not assignments.get(p)]
+    if missing:
+        problems.append(_('%(names)s have no receiver',
+                          names=', '.join(get_full_name(p) for p in missing)))
+
+    if any(assignments[p] not in pset
+           for p in participants if assignments.get(p)):
+        problems.append(_('Some assignments point to people who are not participating'))
+
+    received = {}
+    for giver in participants:
+        receiver = assignments.get(giver)
+        if receiver:
+            received[receiver] = received.get(receiver, 0) + 1
+
+    doubles = sorted(r for r, count in received.items() if count > 1)
+    if doubles:
+        problems.append(_('%(names)s would receive more than one gift',
+                          names=', '.join(get_full_name(r) for r in doubles)))
+
+    ungifted = [p for p in participants if not received.get(p)]
+    if ungifted:
+        problems.append(_('%(names)s would receive no gift',
+                          names=', '.join(get_full_name(p) for p in ungifted)))
+
+    for giver in participants:
+        receiver = assignments.get(giver)
+        if not receiver:
+            continue
+        if receiver == giver:
+            problems.append(_('%(name)s cannot gift to themselves',
+                              name=get_full_name(giver)))
+        elif (giver, receiver) in excluded:
+            problems.append(_('%(giver)s → %(receiver)s violates an exclusion',
+                              giver=get_full_name(giver),
+                              receiver=get_full_name(receiver)))
+    return problems
+
+
+# ---- previous years (uploaded files / still-existing pools) ----------------
+
+def _santa_layer(name, pairings, created_at=None):
+    return {'name': name, 'pairings': dict(pairings or {}), 'created_at': created_at}
+
+
+def _santa_layer_key(layer):
+    """Newest first. Unknown age is treated as the oldest (dropped first)."""
+    raw = layer.get('created_at')
+    if not raw:
+        return datetime.min
+    try:
+        moment = datetime.fromisoformat(str(raw).replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return datetime.min
+    return moment.replace(tzinfo=None)
+
+
+def _santa_generate(participants, user_pairs, layers, relax=True):
+    """
+    Generate while avoiding past pairings.
+
+    `layers` is sorted newest first.  When no solution exists the OLDEST layer
+    is dropped and generation retried — repeats only ever happen against the
+    oldest year.  Returns (assignments, error, used_layers, ignored_layers).
+    """
+    participants = list(dict.fromkeys(participants))
+    base = _santa_exclusion_set(participants, user_pairs)
+    layers = sorted(layers, key=_santa_layer_key, reverse=True)
+    ignored = []
+
+    while True:
+        combined = set(base)
+        for layer in layers:
+            combined |= _santa_exclusion_set(participants, list(layer['pairings'].items()))
+
+        assignments, error = _santa_find(participants, combined)
+        if assignments is not None:
+            return assignments, None, list(layers), ignored
+        if not layers or not relax:
+            return None, error, list(layers), ignored
+
+        ignored.append(layers.pop())      # give up on the oldest year first
+
+
+def _santa_parse_history_file(storage):
+    """
+    Parse an uploaded history file.
+
+    Accepts the JSON this app downloads, a plain {"giver": "receiver"} map,
+    a list of pairs, or text with one `alice -> bob` line per pair.
+    Returns (pairings, created_at, error).
+    """
+    try:
+        raw = storage.read()
+    except Exception:
+        return {}, None, _('Could not read the uploaded file')
+    if not raw:
+        return {}, None, _('The uploaded file is empty')
+    if len(raw) > 2 * 1024 * 1024:
+        return {}, None, _('The file is too large (max 2 MB)')
+    try:
+        text = raw.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        return {}, None, _('The file must be UTF-8 encoded')
+
+    pairings = {}
+    created_at = None
+
+    def add(giver, receiver):
+        giver = str(giver or '').strip()
+        receiver = str(receiver or '').strip()
+        if giver and receiver and giver != receiver:
+            pairings[giver] = receiver
+
+    meta_keys = {'app', 'kind', 'pool', 'created_at', 'participants', 'instructions'}
+    body = text.strip()
+
+    if body[:1] in ('{', '['):
+        try:
+            data = json.loads(body)
+        except ValueError:
+            return {}, None, _('The file is not valid JSON')
+
+        if isinstance(data, dict):
+            created_at = data.get('created_at')
+            source = data.get('pairings')
+            if not isinstance(source, (dict, list)):
+                source = {k: v for k, v in data.items() if k not in meta_keys}
+        else:
+            source = data
+
+        if isinstance(source, dict):
+            for giver, receiver in source.items():
+                if isinstance(receiver, str):
+                    add(giver, receiver)
+        else:
+            for item in source:
+                if isinstance(item, dict):
+                    add(item.get('giver'), item.get('receiver'))
+                elif isinstance(item, (list, tuple)) and len(item) >= 2:
+                    add(item[0], item[1])
+                elif isinstance(item, str):
+                    add(*_santa_split_pair(item))
+    else:
+        for line in text.splitlines():
+            line = line.strip()
+            if line and not line.startswith('#'):
+                add(*_santa_split_pair(line))
+
+    if not pairings:
+        return {}, None, _('No pairings found in the file')
+    return pairings, created_at, None
+
+
+# ---- form parsing ----------------------------------------------------------
+
+def _santa_parse_exclusions(form):
+    raw = form.get('all_exclusions', '') or ''
+    if raw:
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            parsed = None
+        if isinstance(parsed, list):
+            return parsed
+    pairs = []
+    for key in form.keys():
+        if not key.startswith('exclusion_giver_'):
+            continue
+        receiver_key = 'exclusion_receiver_' + key[len('exclusion_giver_'):]
+        giver = (form.get(key) or '').strip()
+        receiver = (form.get(receiver_key) or '').strip()
+        if giver and receiver and giver != receiver:
+            pairs.append([giver, receiver])
+    return pairs
+
+
+def _santa_parse_manual(form):
+    raw = form.get('manual_assignments', '') or ''
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    return {str(k): str(v).strip() for k, v in parsed.items() if str(v).strip()}
+
+
+# ---- rendering -------------------------------------------------------------
+
+def _santa_default_form():
+    return {
+        'pool_name': '',
+        'participants': [],
+        'instructions': '',
+        'exclusions': [],
+        'mode': 'generate',
+        'relax_history': True,
+        'manual_assignments': {},
+    }
+
+
+def _santa_render(users, form, errors=None, download_pool=None):
+    pools = []
+    for name in _santa_pool_names(users):
+        pools.append({
+            'name': name,
+            'count': len(_santa_pool_pairings(users, name)),
+            'created_at': _santa_pool_created_at(users, name)[:10],
+        })
+
+    return render_template(
+        'secret_santa.html',
+        users=users,
+        users_json=_santa_user_list(users),
+        existing_pools=pools,
+        form=form,
+        errors=errors or [],
+        download_pool=download_pool,
+    )
+
+
+# ---- routes ----------------------------------------------------------------
 
 @app.route('/secret_santa', methods=['GET', 'POST'])
 @admin_required
 @login_required
 def secret_santa():
     users = load_users()
-    
-    # Get existing pools
-    existing_pools = set()
-    for user in users:
-        if 'assigned_users' in user:
-            existing_pools.update(user['assigned_users'].keys())
-    
-    if request.method == 'POST':
-        # Handle deletion
-        if 'pool_name_to_delete' in request.form:
-            pool_name = request.form['pool_name_to_delete']
-            
-            if not is_valid_pool_name(pool_name):
-                flash(_('Invalid pool name'), 'error')
-                return redirect(url_for('secret_santa'))
-            
-            deleted = False
-            for user in users:
-                if 'assigned_users' in user and pool_name in user['assigned_users']:
-                    del user['assigned_users'][pool_name]
-                    deleted = True
-            
-            if deleted:
-                os.remove(Path(app.config['DATA'], f'santa_inst_{pool_name}.txt'))
-                save_users(users)
-                flash(_('Pool "%(name)s" deleted', name=pool_name), 'success')
-            else:
-                flash(_('Pool "%(name)s" not found', name=pool_name), 'error')
-            
-            return redirect(url_for('secret_santa'))
-        
-        # CREATE NEW POOL
-        pool_name = request.form.get('pool_name', '').strip()
-        participants = request.form.getlist('participants')
-        instructions = request.form.get('instructions', '')
-        
-        # Parse exclusions from JSON (sent by frontend)
-        exclusions = []
-        exclusions_json = request.form.get('all_exclusions', '[]')
-        try:
-            exclusions = json.loads(exclusions_json)
-        except:
-            # Fallback: try to parse from form fields
-            for key, value in request.form.items():
-                if key.startswith('exclusion_giver_'):
-                    pair_num = key.replace('exclusion_giver_', '')
-                    receiver_key = f'exclusion_receiver_{pair_num}'
-                    if receiver_key in request.form:
-                        giver = value.strip()
-                        receiver = request.form[receiver_key].strip()
-                        if giver and receiver and giver != receiver:
-                            exclusions.append(f"{giver}-{receiver}")
-        
-        # Validation - store errors to show on page
-        errors = []
-        
-        if not pool_name:
-            errors.append('Pool name required')
-        
-        if pool_name and not is_valid_pool_name(pool_name):
-            errors.append('Invalid pool name (letters, numbers, dashes, underscores only)')
-        
-        if len(participants) < 2:
-            errors.append('Need at least 2 participants')
-        
-        if len(set(participants)) != len(participants):
-            errors.append('Duplicate participants selected')
-        
-        # If basic validation errors, show them on the page
-        if errors:
-            return render_template('secret_santa.html', 
-                                 users=users, 
-                                 existing_pools=sorted(existing_pools),
-                                 form_data={
-                                     'pool_name': pool_name,
-                                     'participants': participants,
-                                     'instructions': instructions,
-                                     'exclusions': exclusions
-                                 },
-                                 errors=errors)
-        
-        # Create assignments
-        assignments, error = create_secret_santa_assignments(participants, exclusions)
-        
-        if assignments is None:
-            # Show error on the same page with form data preserved
-            return render_template('secret_santa.html',
-                                 users=users,
-                                 existing_pools=sorted(existing_pools),
-                                 form_data={
-                                     'pool_name': pool_name,
-                                     'participants': participants,
-                                     'instructions': instructions,
-                                     'exclusions': exclusions
-                                 },
-                                 errors=[f' {error}'])
+    existing_pools = _santa_pool_names(users)
 
-        
-        # Verify no exclusions are violated (double-check)
-        exclusion_violations = []
-        for exclusion in exclusions:
-            if '-' in exclusion:
-                a, b = exclusion.split('-')[:2]
-                a, b = a.strip(), b.strip()
-                if assignments.get(a) == b or assignments.get(b) == a:
-                    exclusion_violations.append(f'Assignment violates {a} ↔ {b}')
-        
-        if exclusion_violations:
-            return render_template('secret_santa.html',
-                                 users=users,
-                                 existing_pools=sorted(existing_pools),
-                                 form_data={
-                                     'pool_name': pool_name,
-                                     'participants': participants,
-                                     'instructions': instructions,
-                                     'exclusions': exclusions
-                                 },
-                                 errors=[f' Critical error: {exclusion_violations[0]}'])
-        
-        try:
-            # Save to users
-            for user in users:
-                if user['username'] in assignments:
-                    if 'assigned_users' not in user:
-                        user['assigned_users'] = {}
-                    user['assigned_users'][pool_name] = assignments[user['username']]
-            
-            save_users(users)
-            
-            # Save instructions
-            with open(Path(app.config['DATA'], f'santa_inst_{pool_name}.txt'), 'w') as f:
-                f.write(instructions)
-            
-            flash(_(' Pool "%(name)s" created', name=pool_name), 'success')
-            return redirect(url_for('secret_santa'))
-            
-        except Exception as e:
-            print(f"Error saving: {e}")
-            return render_template('secret_santa.html',
-                                 users=users,
-                                 existing_pools=sorted(existing_pools),
-                                 form_data={
-                                     'pool_name': pool_name,
-                                     'participants': participants,
-                                     'instructions': instructions,
-                                     'exclusions': exclusions
-                                 },
-                                 errors=[f' Error saving: {str(e)}'])
-    
-    # GET request - just show empty form
-    return render_template('secret_santa.html', 
-                         users=users, 
-                         existing_pools=sorted(existing_pools),
-                         form_data={},
-                         errors=[])
+    if request.method == 'POST':
+        if 'pool_name_to_delete' in request.form:
+            return _santa_delete_pool(users)
+        return _santa_create_pool(users, existing_pools)
+
+    download = request.args.get('download', '')
+    if download not in existing_pools:
+        download = ''
+    return _santa_render(users, _santa_default_form(), [], download)
+
+
+def _santa_delete_pool(users):
+    """Delete the pool assignments and their metadata."""
+    pool_name = request.form.get('pool_name_to_delete', '').strip()
+
+    if not is_valid_pool_name(pool_name):
+        flash(_('Invalid pool name'), 'danger')
+        return redirect(url_for('secret_santa'))
+
+    removed = False
+    for user in users:
+        if pool_name in user.get('assigned_users', {}):
+            del user['assigned_users'][pool_name]
+            removed = True
+
+        metadata = user.get('secret_santa_pool_metadata', {})
+        if pool_name in metadata:
+            del metadata[pool_name]
+            removed = True
+
+    if not removed:
+        flash(_('Pool "%(name)s" not found', name=pool_name), 'error')
+        return redirect(url_for('secret_santa'))
+
+    save_users(users)
+    # data/santa_inst_<pool>.txt is intentionally kept: deleting a pool only
+    # removes it from the users' view, it does not wipe anything on disk.
+    flash(_('Pool "%(name)s" removed from the users\' view', name=pool_name), 'success')
+    return redirect(url_for('secret_santa'))
+
+
+def _santa_create_pool(users, existing_pools):
+    participants = request.form.getlist('participants')
+
+    form = {
+        'pool_name': request.form.get('pool_name', '').strip(),
+        'participants': participants,
+        'instructions': request.form.get('instructions', ''),
+        'exclusions': _santa_parse_exclusions(request.form),
+        'mode': request.form.get('mode', 'generate'),
+        'relax_history': request.form.get('relax_history') in ('1', 'on', 'true', 'yes'),
+        'manual_assignments': _santa_parse_manual(request.form),
+    }
+    if form['mode'] not in ('generate', 'manual'):
+        form['mode'] = 'generate'
+
+    pool_name = form['pool_name']
+    errors = []
+
+    if not pool_name:
+        errors.append(_('Pool name required'))
+    elif not is_valid_pool_name(pool_name):
+        errors.append(_('Invalid pool name (letters, numbers, dashes, underscores only)'))
+    elif pool_name in existing_pools:
+        errors.append(_('A pool named "%(name)s" already exists', name=pool_name))
+
+    if len(participants) < 2:
+        errors.append(_('Need at least 2 participants'))
+    elif len(set(participants)) != len(participants):
+        errors.append(_('Duplicate participants selected'))
+
+    known = {user['username'] for user in users}
+    unknown = [p for p in participants if p not in known]
+    if unknown:
+        errors.append(_('Unknown participants: %(names)s', names=', '.join(unknown)))
+
+    # ---- previous years: existing pools + uploaded files -------------------
+    layers = []
+
+    for storage in request.files.getlist('history_file'):
+        if not storage or not storage.filename:
+            continue
+        pairings, created_at, error = _santa_parse_history_file(storage)
+        if error:
+            errors.append(_('%(file)s: %(error)s', file=storage.filename, error=error))
+            continue
+        layers.append(_santa_layer(storage.filename, pairings, created_at))
+
+    if errors:
+        return _santa_render(users, form, errors)
+
+    # ---- assignments -------------------------------------------------------
+    names = {user['username']: user.get('full_name') or user['username'] for user in users}
+    warnings = []
+    used = []
+    ignored = []
+
+    if form['mode'] == 'manual':
+        manual = {g: r for g, r in form['manual_assignments'].items()
+                  if g in participants and r in participants}
+        problems = validate_manual_assignments(participants, manual, form['exclusions'])
+        if problems:
+            return _santa_render(users, form, problems)
+
+        assignments = manual
+
+        # Non-blocking warning: a manual pair repeats a past year.
+        for layer in layers:
+            for giver, receiver in assignments.items():
+                if (layer['pairings'].get(giver) == receiver
+                        or layer['pairings'].get(receiver) == giver):
+                    warnings.append(
+                        f"{names.get(giver, giver)} ↔ {names.get(receiver, receiver)} "
+                        f"({layer['name']})")
+    else:
+        assignments, error, used, ignored = _santa_generate(
+            participants, form['exclusions'], layers, relax=form['relax_history'])
+
+        if assignments is None:
+            message = error or _('Could not create assignments')
+            if layers and not form['relax_history']:
+                message += ' — ' + _('tick "ignore the oldest years" to allow repeats')
+            return _santa_render(users, form, [message])
+
+    # ---- save --------------------------------------------------------------
+    created_at = datetime.now().replace(microsecond=0).isoformat()
+
+    try:
+        for user in users:
+            if user['username'] in assignments:
+                user.setdefault('assigned_users', {})
+                user['assigned_users'][pool_name] = assignments[user['username']]
+
+                user.setdefault('secret_santa_pool_metadata', {})
+                user['secret_santa_pool_metadata'][pool_name] = {
+                    'created_at': created_at,
+                    'instructions': form['instructions'],
+                }
+
+        save_users(users)
+    except OSError as exc:
+        return _santa_render(
+            users, form, [_('Error saving: %(error)s', error=str(exc))]
+        )
+
+    # ---- email participants (best effort, cannot break pool creation) ------
+    sent = skipped = failed = 0
+    try:
+        sent, skipped, failed = send_secret_santa_notifications(
+            participants, pool_name, assignments
+        )
+    except Exception as exc:
+        # Defensive: helper is designed not to raise, but never let an
+        # email problem mask a successfully-created pool.
+        app.logger.warning(
+            "Secret Santa notification helper failed (%s).",
+            type(exc).__name__,
+        )
+
+    message = _('Pool "%(name)s" created', name=pool_name)
+    if form['mode'] == 'generate':
+        if used:
+            message += ' · ' + _('avoided: %(years)s',
+                                  years=', '.join(layer['name'] for layer in used))
+        if ignored:
+            message += ' · ' + _('had to ignore (no other option): %(years)s',
+                                  years=', '.join(layer['name'] for layer in ignored))
+    if warnings:
+        message += ' · ⚠️ ' + _('repeats a previous year: %(pairs)s',
+                                 pairs='; '.join(warnings[:3]))
+    if sent or skipped or failed:
+        message += ' · ' + _(
+            'emails: %(sent)s sent, %(skipped)s skipped (no address), %(failed)s failed',
+            sent=sent, skipped=skipped, failed=failed,
+        )
+    message += ' · ' + _('download the pairing file below')
+    flash(message, 'success')
+
+    return redirect(url_for('secret_santa', download=pool_name))
+
+@app.route('/secret_santa/export/<path:pool_name>')
+@admin_required
+@login_required
+def secret_santa_export(pool_name):
+    """Download the pairings of an existing pool as a JSON file."""
+    if not is_valid_pool_name(pool_name):
+        abort(404)
+
+    users = load_users()
+    pairings = _santa_pool_pairings(users, pool_name)
+    if not pairings:
+        flash(_('Pool "%(name)s" has no assignments to export', name=pool_name), 'danger')
+        return redirect(url_for('secret_santa'))
+
+    payload = {
+        'app': 'GiftManager',
+        'kind': _SANTA_HISTORY_KIND,
+        'pool': pool_name,
+        'created_at': _santa_pool_created_at(users, pool_name),
+        'participants': sorted(pairings),
+        'pairings': pairings,
+        'instructions': _santa_read_instructions(users, pool_name),
+    }
+
+    response = make_response(json.dumps(payload, indent=2, ensure_ascii=False))
+    response.headers['Content-Type'] = 'application/json; charset=utf-8'
+    response.headers['Content-Disposition'] = (
+        f'attachment; filename="secret_santa_{pool_name}.json"')
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @app.route('/secret_santa_assignments', methods=['GET'])
@@ -1941,29 +2348,93 @@ def secret_santa():
 def secret_santa_assignments():
     current_user = session['username']
 
-    # Use the pre-defined load_users function to read users data
     users = load_users()
 
     assigned_users = {}
     for user in users:
         if user['username'] == current_user and 'assigned_users' in user:
-            assigned_users = user['assigned_users']  # Dictionary of pool names and assigned users
+            assigned_users = user['assigned_users']
 
     if not assigned_users:
         flash(_("You don't have any Secret Santa assignments yet."), "error")
-        return redirect(url_for('secret_santa'))
+        return redirect(url_for('dashboard'))
 
-    # Load instructions for each pool
     pool_instructions = {}
     for pool_name in assigned_users.keys():
-        try:
-            with open(Path(app.config['DATA'], f'santa_inst_{pool_name}.txt'), 'r') as file:
-                pool_instructions[pool_name] = file.read()
-        except FileNotFoundError:
-            pool_instructions[pool_name] = "No specific instructions provided."
+        text = _santa_read_instructions(users, pool_name)
+        pool_instructions[pool_name] = text or _('No specific instructions provided.')
 
-    # Pass the 'assigned_users' and 'pool_instructions' to the template
-    return render_template('secret_santa_assignment.html', assigned_users=assigned_users, pool_instructions=pool_instructions)
+    return render_template('secret_santa_assignment.html',
+                           assigned_users=assigned_users,
+                           pool_instructions=pool_instructions)
+
+
+
+def send_secret_santa_notifications(participants, pool_name, assignments):
+
+    subject_template = read_env_variable(
+        "SECRET_SANTA_EMAIL_SUBJECT", "Your Secret Santa assignment is ready!"
+    )
+    body_template = read_env_variable(
+        "SECRET_SANTA_EMAIL_BODY",
+        "Hi {recipient_name},\n\n"
+        "You've been added to the Secret Santa pool \"{pool_name}\".\n"
+        "You're buying a gift for: {giftee_name}",
+    )
+
+    sent = skipped = failed = 0
+
+    for username in participants:
+        email = get_user_email_by_username(username)
+        if not email:
+            skipped += 1
+            continue
+
+        giftee = assignments.get(username)
+        if not giftee:
+            # No assignment for this participant — nothing meaningful to send.
+            skipped += 1
+            continue
+
+        recipient_full = get_full_name(username) or username
+        giftee_full = get_full_name(giftee) or giftee
+
+        try:
+            subject = subject_template.format(
+                pool_name=pool_name,
+                recipient_name=recipient_full,
+                giftee_name=giftee_full,
+            )
+            text = body_template.format(
+                pool_name=pool_name,
+                recipient_name=recipient_full,
+                giftee_name=giftee_full,
+            )
+        except (KeyError, IndexError, ValueError) as exc:
+            app.logger.warning(
+                "Secret Santa email template invalid (%s); using fallback.",
+                type(exc).__name__,
+            )
+            subject = f"Secret Santa pool '{pool_name}' is ready"
+            text = (
+                f"Hi {recipient_full},\n\n"
+                f"You've been added to the Secret Santa pool \"{pool_name}\". "
+                f"Log in to GiftManager to view your assignment."
+            )
+
+        try:
+            if send_email(email, subject, text):
+                sent += 1
+            else:
+                failed += 1
+        except Exception as exc:
+            app.logger.warning(
+                "Secret Santa email to %s failed (%s).",
+                username, type(exc).__name__,
+            )
+            failed += 1
+
+    return sent, skipped, failed
 
 
 @app.route('/admin')
@@ -2134,22 +2605,31 @@ def edit_email_settings():
                 or read_env_variable("DELETED_IDEA_EMAIL_BODY", "")
             )
 
-            # Only {idea_name} is allowed as a placeholder. Reject anything
-            # else before we save, so a bad template can never break a delete.
+            santa_subject = (
+                request.form.get('SECRET_SANTA_EMAIL_SUBJECT', '').strip()
+                or read_env_variable("SECRET_SANTA_EMAIL_SUBJECT", "")
+            )
+            santa_body = (
+                request.form.get('SECRET_SANTA_EMAIL_BODY', '').strip()
+                or read_env_variable("SECRET_SANTA_EMAIL_BODY", "")
+            )
+
+            # Only {pool_name}, {recipient_name} and {giftee_name} are allowed
+            # in the Secret Santa body.
             try:
-                for _lit, field, _spec, _conv in string.Formatter().parse(deleted_body):
-                    if field and field != 'idea_name':
+                for _lit, field, _spec, _conv in string.Formatter().parse(santa_body):
+                    if field and field not in ('pool_name', 'recipient_name', 'giftee_name'):
                         flash(
                             _(
-                                "The deleted-idea email body may only use the "
-                                "{idea_name} placeholder."
+                                "The Secret Santa email body may only use the "
+                                "{pool_name}, {recipient_name} and {giftee_name} placeholders."
                             ),
                             "danger",
                         )
                         return redirect(url_for('edit_email_settings'))
             except ValueError:
                 flash(
-                    _("The deleted-idea email body has malformed braces."),
+                    _("The Secret Santa email body has malformed braces."),
                     "danger",
                 )
                 return redirect(url_for('edit_email_settings'))
@@ -2159,6 +2639,8 @@ def edit_email_settings():
                     save_setting("SYSTEM_EMAIL", system_email)
                 save_setting("DELETED_IDEA_EMAIL_SUBJECT", deleted_subject)
                 save_setting("DELETED_IDEA_EMAIL_BODY", deleted_body)
+                save_setting("SECRET_SANTA_EMAIL_SUBJECT", santa_subject)
+                save_setting("SECRET_SANTA_EMAIL_BODY", santa_body)
                 flash(_("Email settings updated successfully!"), "success")
             except Exception as error:
                 app.logger.warning(
@@ -2208,6 +2690,12 @@ def edit_email_settings():
         ),
         'DELETED_IDEA_EMAIL_BODY': read_env_variable(
             "DELETED_IDEA_EMAIL_BODY", ""
+        ),
+        'SECRET_SANTA_EMAIL_SUBJECT': read_env_variable(
+            "SECRET_SANTA_EMAIL_SUBJECT", ""
+        ),
+        'SECRET_SANTA_EMAIL_BODY': read_env_variable(
+            "SECRET_SANTA_EMAIL_BODY", ""
         ),
     }
     return render_template(
@@ -2366,46 +2854,10 @@ def setup():
         save_users(users_data)
 
         flash(_('Admin account created successfully. Please configure the environment variables.'), 'success')
-        return redirect(url_for('setupenv'))  # Redirect to the setupenv route
+        return redirect(url_for('login'))
 
     return render_template('setupadmin.html')
 
-
-@app.route('/setupenv', methods=['GET', 'POST'])
-def setupenv():
-    referer = request.headers.get('Referer')
-    if not referer or '/setupadmin' not in referer:
-        flash(_('You must access this page from the setupadmin route.'), 'error')
-        return redirect(url_for('login'))  # Redirect to login if not accessed correctly
-
-    if request.method == 'POST':
-        # Collect form data
-        delete_days = request.form.get('DELETE_DAYS', '30')  # Default to 30 days
-        env_variables = {
-            "SYSTEM_EMAIL": request.form.get('SYSTEM_EMAIL', ''),
-            "DELETE_DAYS": delete_days,
-            "OIDC_SERVER_METADATA_URL": request.form.get('OIDC_SERVER_METADATA_URL', ''),
-            "OIDC_LOGOUT_URL": request.form.get('OIDC_LOGOUT_URL', ''),
-            "PRIMARY_OIDC_FIELD": request.form.get('PRIMARY_OIDC_FIELD', 'email'),
-            "SECONDARY_OIDC_FIELD": request.form.get('SECONDARY_OIDC_FIELD', 'preferred_username'),
-            "PRIMARY_DB_FIELD": request.form.get('PRIMARY_DB_FIELD', 'email'),
-            "SECONDARY_DB_FIELD": request.form.get('SECONDARY_DB_FIELD', 'username'),
-            "ENABLE_AUTO_REGISTRATION": request.form.get('ENABLE_AUTO_REGISTRATION', 'false'),
-        }
-
-        # Secrets → os.environ (in-process); non-secrets → settings.json
-        for key, value in env_variables.items():
-            if key in _SECRET_KEYS:
-                if value:
-                    os.environ[key] = value
-            else:
-                save_setting(key, value)
-
-        flash(_('Settings saved successfully!'), 'success')
-        return redirect(url_for('index'))
-
-    # Render the setup environment page
-    return render_template('setupenv.html', current_env=os.environ)
 
 @app.route('/setup_oidc', methods=['GET', 'POST'])
 @admin_required
@@ -3238,4 +3690,4 @@ def update_language():
     return redirect(url_for('setup_advanced'))
 
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000)

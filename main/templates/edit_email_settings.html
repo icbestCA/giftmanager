@@ -53,6 +53,41 @@
             <p class="sec-text text-sm mt-1">{{ _('Available placeholder:') }} <code>{idea_name}</code></p>
         </div>
 
+        <hr class="my-6">
+
+        <h3 class="text-md font-semibold mb-2">{{ _('Secret Santa Pool Notification') }}</h3>
+        <p class="sec-text text-sm mb-4">{{ _('Sent to each participant when a Secret Santa pool is created.') }}</p>
+
+                <div class="mb-4">
+            <label for="SECRET_SANTA_EMAIL_SUBJECT" class="block sec-text font-medium">{{ _('Email Subject:') }}</label>
+            <input 
+                type="text" 
+                id="SECRET_SANTA_EMAIL_SUBJECT" 
+                name="SECRET_SANTA_EMAIL_SUBJECT" 
+                value="{{ settings['SECRET_SANTA_EMAIL_SUBJECT'] }}"
+                placeholder="Your Secret Santa assignment is ready!"
+                class="border border-gray-300 rounded px-4 py-2 w-full inputer"
+            >
+        </div>
+
+        <div class="mb-4">
+            <label for="SECRET_SANTA_EMAIL_BODY" class="block sec-text font-medium">{{ _('Email Body:') }}</label>
+            <textarea 
+                id="SECRET_SANTA_EMAIL_BODY" 
+                name="SECRET_SANTA_EMAIL_BODY" 
+                rows="7"
+                placeholder="Hi {recipient_name},&#10;&#10;You've been added to the Secret Santa pool &quot;{pool_name}&quot;.&#10;You're buying a gift for: {giftee_name}&#10;&#10;Happy gifting!"
+                class="border border-gray-300 rounded px-4 py-2 w-full inputer"
+            >{{ settings['SECRET_SANTA_EMAIL_BODY'] }}</textarea>
+            <p class="sec-text text-sm mt-1">
+                {{ _('Available placeholders:') }}
+                <code>{pool_name}</code>, <code>{recipient_name}</code>, <code>{giftee_name}</code>
+            </p>
+            <p class="sec-text text-sm mt-1">
+                {{ _('Include {giftee_name} to tell each participant who they are buying for. Omit it to keep the assignment private until they log in.') }}
+            </p>
+        </div>
+
         <button 
             type="submit" 
             class="email-action-button bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded transition-colors"
