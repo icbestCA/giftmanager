@@ -1121,7 +1121,7 @@ def dashboard():
         'avatar': current_user.get('avatar', None)
     }
 
-    app_version = "v2.10.0"
+    app_version = "v2.10.1"
     
     # Get assigned users if available in the current user's data
     assigned_users = current_user.get('assigned_users', None)
@@ -1206,31 +1206,28 @@ def mark_as_bought(idea_id):
     # Find the idea by its ID
     idea = find_idea_by_id(gift_ideas_data, idea_id)
 
-    data = request.get_json()
-    hide_purchaser = read_env_variable('HIDE_PURCHASER', 'false').lower() == 'true'
+    data = request.get_json(silent=True) or {}
     bought_anonymously = True if 'anonymous' in data.keys() and data['anonymous'] else False
 
-    if idea:
-        if not idea['bought_by']:
-            # Mark the idea as bought by the current user
-            idea['bought_by'] = session['username']
-            idea['date_bought'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')  # Record the current date and time
-            idea['bought_anonymously'] = bought_anonymously
-            flash(_('Marked "%(name)s" as bought!', name=idea["gift_name"]), 'success')
+    if not idea:
+        return jsonify({'status': 'not_found', 'message': _('Idea not found')}), 404
 
-            # Save the updated gift ideas back to the JSON file
-            save_gift_ideas(gift_ideas_data)  # Save the updated list
-        else:
-            # If already bought, display a warning
-            if hide_purchaser or bought_anonymously:
-                flash(_('"%(name)s" has already been bought by an anonymous user.', name=idea["gift_name"]), 'warning')
-            else:    
-                flash(_('"%(name)s" has already been bought by an anonymous user.', name=idea["gift_name"]), 'warning')
-    else:
-        flash(_('Idea not found'), 'danger')
+    if idea['bought_by']:
+        return jsonify({
+            'status': 'already_bought',
+            'message': _('Someone has already bought "%(name)s".', name=idea["gift_name"])
+        }), 409
 
-    # Redirect to the user's gift ideas page
-    return redirect(url_for('user_gift_ideas', selected_user_id=session['username']))
+    # Mark the idea as bought by the current user
+    idea['bought_by'] = session['username']
+    idea['date_bought'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')  # Record the current date and time
+    idea['bought_anonymously'] = bought_anonymously
+    flash(_('Marked "%(name)s" as bought!', name=idea["gift_name"]), 'success')
+
+    # Save the updated gift ideas back to the JSON file
+    save_gift_ideas(gift_ideas_data)  # Save the updated list
+
+    return jsonify({'status': 'ok', 'message': _('Marked "%(name)s" as bought!', name=idea["gift_name"])})
 
 
 @app.route('/mark_as_not_bought/<int:idea_id>', methods=['POST'])
@@ -1321,8 +1318,9 @@ def user_gift_ideas(selected_user_id):
             idea['bought_by'] and 
             idea['bought_by'] != connected_user and
             (('bought_anonymously' in idea and 
-                idea['bought_anonymously'] == True ) or
-            hide_purchaser)):
+                idea['bought_anonymously'] == True and
+                hide_purchaser == 'user_choice') or
+            hide_purchaser == 'global')):
             idea['bought_by'] = "Anonymous"
 
     users = load_users()

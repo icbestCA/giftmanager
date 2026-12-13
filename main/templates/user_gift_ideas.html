@@ -428,8 +428,7 @@
             window.location.href = '/dashboard'; 
         });
     
-        function markIdeaAsBought(ideaId, butto, anonymous=false) {
-            console.log("bought anon"+JSON.stringify(anonymous))
+        function markIdeaAsBought(ideaId, button, anonymous=false) {
             fetch(`/mark_as_bought/${ideaId}`, {
                 method: 'POST',
                 headers: {
@@ -442,15 +441,19 @@
                     anonymous: anonymous
                 })
             })
-            .then(response => {
-                // Always reload the page, regardless of the response status
-                location.reload();
-    
-                if (response.ok) {
-                    // Hide the button and update the text
-                    button.style.display = 'none';
-                    button.parentNode.querySelector('.text-green-500').textContent = `Bought by: ${currentUser}`;
+            .then(async response => {
+                let payload = {};
+                try {
+                    payload = await response.json();
+                } catch (error) {
+                    // Ignore non-JSON responses
                 }
+
+                if (response.status === 409) {
+                    alert(payload.message || 'Someone has already bought this item.');
+                }
+
+                location.reload();
             })
             .catch(error => {
                 console.error('Error marking idea as bought:', error);

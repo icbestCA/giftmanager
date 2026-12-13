@@ -1,20 +1,24 @@
-
 msgid ""
 msgstr ""
-"Project-Id-Version:  giftmanager\n"
+"Project-Id-Version: giftmanager\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 18:50-0500\n"
-"PO-Revision-Date: 2026-12-06 23:50+0000\n"
+"POT-Creation-Date: 2026-12-12 19:26-0500\n"
+"PO-Revision-Date: 2026-12-13 00:27\n"
 "Last-Translator: \n"
-"Language: fr_FR\n"
 "Language-Team: French\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Crowdin-Project: giftmanager\n"
+"X-Crowdin-Project-ID: 839024\n"
+"X-Crowdin-Language: fr\n"
+"X-Crowdin-File: messages.po\n"
+"X-Crowdin-File-ID: 78\n"
+"Language: fr_FR\n"
 
-#: app.py:264 app.py:282 app.py:312
+#: app.py:264 app.py:289 app.py:319
 msgid "Please log in first."
 msgstr "Connectez-vous d'abord."
 
@@ -22,637 +26,575 @@ msgstr "Connectez-vous d'abord."
 msgid "This feature is not available for guest users."
 msgstr "Cette fonctionnalité n'est pas disponible pour les utilisateurs invités."
 
-#: app.py:293
+#: app.py:300
 msgid "Admin access required."
 msgstr "Accès administrateur requis."
 
-#: app.py:373 app.py:399 app.py:556
+#: app.py:380 app.py:406 app.py:563
 msgid "User not found."
 msgstr "Utilisateur introuvable."
 
-#: app.py:379
+#: app.py:386
 msgid "Email updated successfully."
 msgstr "Courriel mis à jour avec succès."
 
-#: app.py:471
+#: app.py:478
 msgid "Authorization failed: invalid state."
 msgstr "Échec de l'autorisation: état invalide."
 
-#: app.py:478
+#: app.py:485
 msgid "OIDC authorization failed."
 msgstr "L'autorisation OIDC a échoué."
 
-#: app.py:488
+#: app.py:495
 msgid "Failed to parse user information."
 msgstr "Impossible d'analyser les informations de l'utilisateur."
 
-#: app.py:520
+#: app.py:527
 msgid "Login successful with OIDC!"
 msgstr "Connexion réussie avec OIDC!"
 
-#: app.py:536
+#: app.py:543
 msgid "New profile created. Please complete your profile setup."
 msgstr "Nouveau profil créé. Veuillez compléter la configuration de votre profil."
 
-#: app.py:539
+#: app.py:546
 msgid "User not found and auto-registration is disabled."
-msgstr ""
-"L'utilisateur est introuvable et l'enregistrement automatique est "
-"désactivé."
+msgstr "L'utilisateur est introuvable et l'enregistrement automatique est désactivé."
 
-#: app.py:561
+#: app.py:568
 msgid "Profile setup not required. Avatar already set."
 msgstr "La configuration de profil n'est pas requise. L'avatar est déjà défini."
 
-#: app.py:582
+#: app.py:589
 msgid "Profile setup complete!"
 msgstr "Configuration du profil terminée !"
 
-#: app.py:611 app.py:665
+#: app.py:618 app.py:672
 #, python-format
 msgid "Error reading users.json: %(error)s"
 msgstr "Erreur lors de la lecture de users.json : %(error)s"
 
-#: app.py:645 app.py:663
+#: app.py:652 app.py:670
 msgid "User does not exist"
 msgstr "L'utilisateur n'existe pas"
 
-#: app.py:656
+#: app.py:663
 msgid "Login successful!"
 msgstr "Connexion réussie!"
 
-#: app.py:659
+#: app.py:666
 msgid "Wrong password"
 msgstr "Mauvais mot de passe"
 
-#: app.py:680
+#: app.py:687
 msgid "Self-registration is not enabled. Please contact an administrator."
-msgstr ""
-"L'auto-inscription n'est pas activée. Veuillez contacter un "
-"administrateur."
+msgstr "L'auto-inscription n'est pas activée. Veuillez contacter un administrateur."
 
-#: app.py:699
+#: app.py:706
 msgid "Invalid joining code. Please check with your family."
 msgstr "Code d'adhésion invalide. Veuillez vérifier auprès de votre famille."
 
-#: app.py:704
+#: app.py:711
 msgid "Please fill in all required fields."
 msgstr "Veuillez remplir tous les champs obligatoires."
 
-#: app.py:708
+#: app.py:715
 msgid "Passwords do not match."
 msgstr "Les mots de passe ne correspondent pas."
 
-#: app.py:718
+#: app.py:725
 msgid "Username already exists. Please choose a different one."
 msgstr "Ce nom d'utilisateur est déjà pris, veuillez en choisir un autre"
 
-#: app.py:723
+#: app.py:730
 msgid "Email already registered. Please use a different email or contact support."
-msgstr ""
-"E-mail déjà enregistré. Veuillez utiliser un e-mail différent ou "
-"contacter le support."
+msgstr "E-mail déjà enregistré. Veuillez utiliser un e-mail différent ou contacter le support."
 
-#: app.py:743
+#: app.py:750
 msgid "Registration successful! You can now log in."
 msgstr "Inscription réussie ! Vous pouvez maintenant vous connecter."
 
-#: app.py:760
+#: app.py:767
 msgid "Current user not found."
 msgstr "L'utilisateur actuel est introuvable."
 
-#: app.py:811
+#: app.py:818
 #, python-format
 msgid "Idea \"%(name)s\" added for user %(user)s by %(added_by)s!"
 msgstr "Idée \"%(name)s\" ajoutée pour l'utilisateur %(user)s par %(added_by)s!"
 
-#: app.py:851
+#: app.py:858
 msgid "You are not authorized to delete this idea."
 msgstr "Vous n'êtes pas autorisé à supprimer cette idée."
 
-#: app.py:853 app.py:1223 app.py:1252 app.py:1712
+#: app.py:860 app.py:1213 app.py:1256 app.py:1717
 msgid "Idea not found"
 msgstr "Idée introuvable"
 
-#: app.py:979
+#: app.py:986
 msgid "User data not found"
 msgstr "Données utilisateur non trouvées"
 
-#: app.py:1160 app.py:1496 app.py:3427
+#: app.py:1167 app.py:1501 app.py:3394
 msgid "User not found"
 msgstr "Utilisateur introuvable"
 
-#: app.py:1165
+#: app.py:1172
 msgid "Current password is incorrect"
 msgstr "Le mot de passe actuel est incorrect"
 
-#: app.py:1170
+#: app.py:1177
 msgid "New password and confirmation do not match"
 msgstr "Le nouveau mot de passe et la confirmation ne correspondent pas"
 
-#: app.py:1179
+#: app.py:1186
 msgid "Password successfully changed"
 msgstr "Mot de passe modifié avec succès"
 
-#: app.py:1212
+#: app.py:1218
+#, python-format
+msgid "Someone has already bought \"%(name)s\"."
+msgstr "Quelqu'un a déjà acheté \"%(name)s\"."
+
+#: app.py:1225 app.py:1230
 #, python-format
 msgid "Marked \"%(name)s\" as bought!"
 msgstr "Marqué \"%(name)s\" comme acheté!"
 
-#: app.py:1219 app.py:1221
-#, python-format
-msgid "\"%(name)s\" has already been bought by an anonymous user."
-msgstr "\"%(name)s\" a déjà été acheté par un utilisateur anonyme."
-
-#: app.py:1245
+#: app.py:1249
 #, python-format
 msgid "Marked \"%(name)s\" as not bought."
 msgstr "Marqué \"%(name)s\" comme non acheté."
 
-#: app.py:1250
+#: app.py:1254
 #, python-format
 msgid "You did not buy \"%(name)s\", so you cannot mark it as not bought."
-msgstr ""
-"Vous n'avez pas acheté \"%(name)s\", vous ne pouvez donc pas le marquer "
-"comme non acheté."
+msgstr "Vous n'avez pas acheté \"%(name)s\", vous ne pouvez donc pas le marquer comme non acheté."
 
-#: app.py:1302
+#: app.py:1306
 msgid "No gift ideas for this user."
 msgstr "Aucune idée cadeau pour cet utilisateur."
 
-#: app.py:1353
+#: app.py:1358
 msgid "You haven't added any gift ideas."
 msgstr "Vous n'avez ajouté aucune idée cadeau."
 
-#: app.py:1549
+#: app.py:1554
 msgid "Avatar file not found!"
 msgstr "Fichier avatar introuvable !"
 
-#: app.py:1589
-msgid ""
-"Generated user avatar timed out and was deleted! Try again to add the new"
-" user."
-msgstr ""
-"L'avatar de l'utilisateur généré a expiré et a été supprimé ! Réessayez "
-"pour ajouter le nouvel utilisateur."
+#: app.py:1594
+msgid "Generated user avatar timed out and was deleted! Try again to add the new user."
+msgstr "L'avatar de l'utilisateur généré a expiré et a été supprimé ! Réessayez pour ajouter le nouvel utilisateur."
 
-#: app.py:1597
+#: app.py:1602
 msgid "Username already exists!"
 msgstr "Ce nom d'utilisateur existe déjà !"
 
-#: app.py:1618
+#: app.py:1623
 msgid "User added successfully!"
 msgstr "Utilisateur ajouté avec succès !"
 
-#: app.py:1701
+#: app.py:1706
 msgid "Idea updated successfully!"
 msgstr "Idée mise à jour avec succès !"
 
-#: app.py:1710
+#: app.py:1715
 msgid "You are not authorized to edit this idea."
 msgstr "Vous n'êtes pas autorisé à modifier cette idée."
 
-#: app.py:1874
+#: app.py:1877
 #, python-format
 msgid "%(name)s has no possible recipients"
 msgstr "%(name)s n'a pas de destinataires possibles"
 
-#: app.py:1879
+#: app.py:1882
 msgid "No valid assignment exists with the current rules"
 msgstr "Aucune affectation valide n'existe avec les règles actuelles "
 
-#: app.py:1897
+#: app.py:1900
 #, python-format
 msgid "%(names)s have no receiver"
 msgstr "%(names)s n'a pas de destinataire"
 
-#: app.py:1902
+#: app.py:1905
 msgid "Some assignments point to people who are not participating"
 msgstr "Certaines affectations pointent vers des personnes qui ne participent pas"
 
-#: app.py:1912
+#: app.py:1915
 #, python-format
 msgid "%(names)s would receive more than one gift"
 msgstr "%(names)s ne peut recevoir plus d'un cadeau"
 
-#: app.py:1917
+#: app.py:1920
 #, python-format
 msgid "%(names)s would receive no gift"
 msgstr "%(names)s ne recevra aucun cadeau"
 
-#: app.py:1925
+#: app.py:1928
 #, python-format
 msgid "%(name)s cannot gift to themselves"
 msgstr "%(name)s ne peut pas se faire un cadeau"
 
-#: app.py:1928
+#: app.py:1931
 #, python-format
 msgid "%(giver)s → %(receiver)s violates an exclusion"
 msgstr "%(giver)s → %(receiver)s viole une exclusion"
 
-#: app.py:1990
+#: app.py:1993
 msgid "Could not read the uploaded file"
 msgstr "Impossible de lire le fichier téléversé"
 
-#: app.py:1992
+#: app.py:1995
 msgid "The uploaded file is empty"
 msgstr "Le fichier téléversé est vide"
 
-#: app.py:1994
+#: app.py:1997
 msgid "The file is too large (max 2 MB)"
 msgstr "Le fichier est trop grand (max 2 MB)"
 
-#: app.py:1998
+#: app.py:2001
 msgid "The file must be UTF-8 encoded"
 msgstr "Le fichier doit être encodé en UTF-8"
 
-#: app.py:2016
+#: app.py:2019
 msgid "The file is not valid JSON"
 msgstr "Le fichier n'est pas un JSON valide"
 
-#: app.py:2045
+#: app.py:2048
 msgid "No pairings found in the file"
 msgstr "Aucun jumelage trouvé dans le fichier"
 
-#: app.py:2144
+#: app.py:2147
 msgid "Invalid pool name"
 msgstr "Nom de pool invalide"
 
-#: app.py:2159
+#: app.py:2162
 #, python-format
 msgid "Pool \"%(name)s\" not found"
 msgstr "Pool \"%(name)s\" introuvable"
 
-#: app.py:2165
+#: app.py:2168
 #, python-format
 msgid "Pool \"%(name)s\" removed from the users' view"
 msgstr "Le pool \"%(name)s\" a été retiré"
 
-#: app.py:2188
+#: app.py:2191
 msgid "Pool name required"
 msgstr "Le nom du pool est requis"
 
-#: app.py:2190
+#: app.py:2193
 msgid "Invalid pool name (letters, numbers, dashes, underscores only)"
 msgstr "Nom de pool invalide (lettres, chiffres, tirets, tirets bas seulement)"
 
-#: app.py:2192
+#: app.py:2195
 #, python-format
 msgid "A pool named \"%(name)s\" already exists"
 msgstr "Un pool nommé \"%(name)s\" existe déjà"
 
-#: app.py:2195
+#: app.py:2198
 msgid "Need at least 2 participants"
 msgstr "Sélectionnez au moins 2 participants"
 
-#: app.py:2197
+#: app.py:2200
 msgid "Duplicate participants selected"
 msgstr "Participants en double sélectionnés"
 
-#: app.py:2202
+#: app.py:2205
 #, python-format
 msgid "Unknown participants: %(names)s"
 msgstr "Participants inconnus : %(names)s"
 
-#: app.py:2212
+#: app.py:2215
 #, python-format
 msgid "%(file)s: %(error)s"
 msgstr "%(file)s: %(error)s"
 
-#: app.py:2247
+#: app.py:2250
 msgid "Could not create assignments"
 msgstr "Impossible de créer les affectations"
 
-#: app.py:2249
+#: app.py:2252
 msgid "tick \"ignore the oldest years\" to allow repeats"
-msgstr ""
-"cocher \"ignorer les années les plus anciennes\" pour autoriser les "
-"répétitions"
+msgstr "cocher \"ignorer les années les plus anciennes\" pour autoriser les répétitions"
 
-#: app.py:2270
+#: app.py:2273
 #, python-format
 msgid "Error saving: %(error)s"
 msgstr "Erreur de sauvegarde : %(error)s"
 
-#: app.py:2287
+#: app.py:2290
 #, python-format
 msgid "Pool \"%(name)s\" created"
 msgstr "Pool \"%(name)s\" créé"
 
-#: app.py:2290
+#: app.py:2293
 #, python-format
 msgid "avoided: %(years)s"
 msgstr "évité : %(years)s"
 
-#: app.py:2293
+#: app.py:2296
 #, python-format
 msgid "had to ignore (no other option): %(years)s"
 msgstr "a dû ignorer (aucune autre option): %(years)s"
 
-#: app.py:2296
+#: app.py:2299
 #, python-format
 msgid "repeats a previous year: %(pairs)s"
 msgstr "répète une année précédente : %(pairs)s"
 
-#: app.py:2300
+#: app.py:2303
 #, python-format
 msgid "emails: %(sent)s sent, %(skipped)s skipped (no address), %(failed)s failed"
-msgstr ""
-"emails: %(sent)s envoyé, %(skipped)s ignoré (aucune adresse), %(failed)s "
-"on échoué"
+msgstr "emails: %(sent)s envoyé, %(skipped)s ignoré (aucune adresse), %(failed)s on échoué"
 
-#: app.py:2303
+#: app.py:2306
 msgid "download the pairing file below"
 msgstr "télécharger le fichier d'affectations ci-dessous"
 
-#: app.py:2319
+#: app.py:2322
 #, python-format
 msgid "Pool \"%(name)s\" has no assignments to export"
 msgstr "Le pool «%(name)s» n'a aucune affectation à exporter"
 
-#: app.py:2354
+#: app.py:2357
 msgid "You don't have any Secret Santa assignments yet."
 msgstr "Vous n'avez pas encore d'assignation Secret Santa."
 
-#: app.py:2360
+#: app.py:2363
 msgid "No specific instructions provided."
 msgstr "Aucune instruction spécifique fournie."
 
-#: app.py:2465
+#: app.py:2468
 msgid "User deleted successfully!"
 msgstr "Utilisateur supprimé avec succès !"
 
-#: app.py:2476
+#: app.py:2479
 msgid "Admin status updated successfully!"
 msgstr "Le statut de l'administrateur a été mis à jour avec succès !"
 
-#: app.py:2504
+#: app.py:2507
 msgid "Avatar uploaded successfully!"
 msgstr "Avatar téléchargé avec succès !"
 
-#: app.py:2506
+#: app.py:2509
 #, python-format
 msgid "Error uploading avatar: %(error)s"
 msgstr "Erreur lors du chargement de l'avatar : %(error)s"
 
-#: app.py:2522
+#: app.py:2525
 msgid "Generated avatar timed out and was deleted! Please generate a new one."
-msgstr ""
-"L'avatar généré a expiré et a été supprimé! Veuillez en générer un "
-"nouveau."
+msgstr "L'avatar généré a expiré et a été supprimé! Veuillez en générer un nouveau."
 
-#: app.py:2541
+#: app.py:2544
 msgid "User updated successfully!"
 msgstr "Utilisateur mis à jour avec succès !"
 
-#: app.py:2619
+#: app.py:2622
 #, python-brace-format
-msgid ""
-"The Secret Santa email body may only use the {pool_name}, "
-"{recipient_name} and {giftee_name} placeholders."
-msgstr ""
-"Le corps de l'email Secret Santa ne peut utiliser que les placeholders "
-"{pool_name}, {recipient_name} et {giftee_name}."
+msgid "The Secret Santa email body may only use the {pool_name}, {recipient_name} and {giftee_name} placeholders."
+msgstr "Le corps de l'email Secret Santa ne peut utiliser que les placeholders {pool_name}, {recipient_name} et {giftee_name}."
 
-#: app.py:2627
+#: app.py:2630
 msgid "The Secret Santa email body has malformed braces."
 msgstr "Le corps de l'email Secret Santa a des accolades malformées."
 
-#: app.py:2639
+#: app.py:2642
 msgid "Email settings updated successfully!"
 msgstr "Paramètres d'Email ont été mis à jour avec succès !"
 
-#: app.py:2645
+#: app.py:2648
 msgid "Email settings could not be saved. Check the server logs and try again."
-msgstr ""
-"Les paramètres de messagerie n'ont pas pu être enregistrés. Vérifiez les "
-"logs du serveur et réessayez."
+msgstr "Les paramètres de messagerie n'ont pas pu être enregistrés. Vérifiez les logs du serveur et réessayez."
 
-#: app.py:2655
+#: app.py:2658
 msgid "Please enter a recipient address for the test email."
 msgstr "Veuillez entrer une adresse de destinataire pour l'email de test."
 
-#: app.py:2665
+#: app.py:2668
 #, python-format
 msgid "Test email accepted by server! Check %(recipient)s's inbox."
-msgstr ""
-"Email de test accepté par le serveur! Vérifiez la boîte de réception de "
-"%(recipient)s."
-
-#: app.py:2667
-msgid ""
-"Email provider did not accept the message. Check the server's email "
-"settings."
-msgstr ""
-"Le fournisseur de messagerie n'a pas accepté le message. Vérifiez les "
-"paramètres de messagerie du serveur."
+msgstr "Email de test accepté par le serveur! Vérifiez la boîte de réception de %(recipient)s."
 
 #: app.py:2670
-msgid ""
-"Email configuration is invalid. Check the sender, recipient and server "
-"email settings."
-msgstr ""
-"La configuration de l'e-mail n'est pas valide. Vérifiez les paramètres de"
-" l'expéditeur, du destinataire et du serveur."
+msgid "Email provider did not accept the message. Check the server's email settings."
+msgstr "Le fournisseur de messagerie n'a pas accepté le message. Vérifiez les paramètres de messagerie du serveur."
 
-#: app.py:2674
+#: app.py:2673
+msgid "Email configuration is invalid. Check the sender, recipient and server email settings."
+msgstr "La configuration de l'e-mail n'est pas valide. Vérifiez les paramètres de l'expéditeur, du destinataire et du serveur."
+
+#: app.py:2677
 #, python-format
 msgid "Email delivery failed (%(error_type)s). Check server logs for details."
-msgstr ""
-"L'envoi de l'e-mail a échoué (%(error_type)s). Vérifiez les journaux du "
-"serveur pour plus de détails."
+msgstr "L'envoi de l'e-mail a échoué (%(error_type)s). Vérifiez les journaux du serveur pour plus de détails."
 
-#: app.py:2710
+#: app.py:2713
 msgid "Login message updated successfully!"
 msgstr "Message de connexion mis à jour avec succès !"
 
-#: app.py:2712
+#: app.py:2715
 #, python-format
 msgid "Error updating login message: %(error)s"
 msgstr "Erreur lors de la mise à jour du message de connexion : %(error)s"
 
-#: app.py:2714
+#: app.py:2717
 msgid "Message cannot be empty."
 msgstr "Le message ne peut pas être vide."
 
-#: app.py:2774
+#: app.py:2777
 #, python-brace-format
-msgid ""
-"{count} gift ideas older than the threshold have been successfully "
-"deleted."
-msgstr ""
-"{count} idées cadeau plus anciennes que le seuil ont été supprimées avec "
-"succès."
+msgid "{count} gift ideas older than the threshold have been successfully deleted."
+msgstr "{count} idées cadeau plus anciennes que le seuil ont été supprimées avec succès."
 
-#: app.py:2780
+#: app.py:2783
 #, python-format
 msgid "Error deleting old gift ideas: %(error)s"
 msgstr "Erreur lors de la suppression des anciennes idées cadeaux : %(error)s"
 
-#: app.py:2801
+#: app.py:2804
 #, python-format
 msgid "The number of days to delete old gift ideas has been updated to %(days)s."
-msgstr ""
-"Le nombre de jours pour supprimer les anciennes idées cadeaux a été mis à"
-" jour pour %(days)s."
+msgstr "Le nombre de jours pour supprimer les anciennes idées cadeaux a été mis à jour pour %(days)s."
 
-#: app.py:2805
+#: app.py:2808
 msgid "Invalid number of days entered. Please enter a valid number."
 msgstr "Nombre de jours invalide entrés. Veuillez entrer un nombre valide."
 
-#: app.py:2807
+#: app.py:2810
 msgid "Please provide a value for the number of days."
 msgstr "Veuillez fournir une valeur pour le nombre de jours."
 
-#: app.py:2820
+#: app.py:2823
 msgid "Users are already configured. Setup page is unavailable."
-msgstr ""
-"Les utilisateurs sont déjà configurés. La page d'installation n'est pas "
-"disponible."
+msgstr "Les utilisateurs sont déjà configurés. La page d'installation n'est pas disponible."
 
-#: app.py:2851
-msgid ""
-"Admin account created successfully. Please configure the environment "
-"variables."
-msgstr ""
-"Compte administrateur créé avec succès. Veuillez configurer les variables"
-" d'environnement."
+#: app.py:2854
+msgid "Admin account created successfully. Please configure the environment variables."
+msgstr "Compte administrateur créé avec succès. Veuillez configurer les variables d'environnement."
 
-#: app.py:2861
-msgid "You must access this page from the setupadmin route."
-msgstr "Vous devez accéder à cette page à partir de la page setupadmin."
-
-#: app.py:2887
-msgid "Settings saved successfully!"
-msgstr "Paramètres enregistrés avec succès !"
-
-#: app.py:2915
+#: app.py:2882
 #, python-format
 msgid "Missing required fields: %(fields)s"
 msgstr "Champs obligatoires manquants : %(fields)s"
 
-#: app.py:2926
+#: app.py:2893
 msgid "OIDC settings saved successfully!"
 msgstr "Paramètres OIDC enregistrés avec succès !"
 
-#: app.py:2929
+#: app.py:2896
 #, python-format
 msgid "Error saving OIDC settings: %(error)s"
 msgstr "Erreur lors de l'enregistrement des paramètres OIDC : %(error)s"
 
-#: app.py:2973
+#: app.py:2940
 msgid "New group added successfully!"
 msgstr "Nouveau groupe ajouté avec succès !"
 
-#: app.py:3000
+#: app.py:2967
 msgid "Group assignments updated successfully!"
 msgstr "Assignations des groupes mis à jour avec succès !"
 
-#: app.py:3166
+#: app.py:3133
 msgid "Guest user created successfully!"
 msgstr "Utilisateur invité créé avec succès !"
 
-#: app.py:3215
+#: app.py:3182
 #, python-format
-msgid ""
-"Guest user %(username)s deleted successfully! %(count)s purchased gift "
-"ideas deleted."
-msgstr ""
-"L'utilisateur invité %(username)s a été supprimé avec succès ! %(count)s "
-"cadeaux achetés supprimés."
+msgid "Guest user %(username)s deleted successfully! %(count)s purchased gift ideas deleted."
+msgstr "L'utilisateur invité %(username)s a été supprimé avec succès ! %(count)s cadeaux achetés supprimés."
 
-#: app.py:3217
+#: app.py:3184
 msgid "Guest user not found."
 msgstr "Utilisateur invité introuvable."
 
-#: app.py:3232
+#: app.py:3199
 msgid "Guest login successful!"
 msgstr "Connexion d'invité réussie!"
 
-#: app.py:3235
+#: app.py:3202
 msgid "Invalid guest password"
 msgstr "Mot de passe d'invité invalide"
 
-#: app.py:3257
+#: app.py:3224
 msgid "Currency settings updated! Please restart to see changes"
 msgstr "Paramètres des devises mis à jour !"
 
-#: app.py:3270
+#: app.py:3237
 msgid "Self-registration settings updated successfully!"
 msgstr "Paramètres d'auto-inscription mis à jour avec succès !"
 
-#: app.py:3313
+#: app.py:3280
 #, python-format
 msgid "Shared list \"%(name)s\" created successfully!"
 msgstr "Liste partagée \"%(name)s\" créée avec succès !"
 
-#: app.py:3350 app.py:3378
+#: app.py:3317 app.py:3345
 msgid "Shared list not found."
 msgstr "Liste partagée non trouvée."
 
-#: app.py:3355
+#: app.py:3322
 msgid "Only the list owner can delete this shared list."
 msgstr "Seul le propriétaire de la liste peut supprimer cette liste partagée."
 
-#: app.py:3366
+#: app.py:3333
 #, python-format
 msgid "Shared list \"%(name)s\" deleted successfully!"
 msgstr "Liste partagée \"%(name)s\" supprimée avec succès !"
 
-#: app.py:3383
+#: app.py:3350
 msgid "Only the list owner can edit members."
 msgstr "Seul le propriétaire de la liste peut modifier les membres."
 
-#: app.py:3395
+#: app.py:3362
 #, python-format
 msgid "Members updated for \"%(name)s\"!"
 msgstr "Membres mis à jour pour \"%(name)s\"!"
 
-#: app.py:3407
+#: app.py:3374
 msgid "Link sharing settings updated!"
 msgstr "Paramètres de partage de liens mis à jour !"
 
-#: app.py:3419
+#: app.py:3386
 msgid "Link sharing feature is currently disabled by administrator."
-msgstr ""
-"La fonction de partage de liens est actuellement désactivée par "
-"l'administrateur."
+msgstr "La fonction de partage de liens est actuellement désactivée par l'administrateur."
 
-#: app.py:3435
+#: app.py:3402
 msgid "Target not found"
 msgstr "Cible introuvable"
 
-#: app.py:3442
+#: app.py:3409
 msgid "You are not a member of this shared list"
 msgstr "Vous n'êtes pas membre de cette liste partagée"
 
-#: app.py:3447
+#: app.py:3414
 msgid "You can only manage your own sharing settings"
 msgstr "Vous ne pouvez gérer que vos propres paramètres de partage"
 
-#: app.py:3474
+#: app.py:3441
 msgid "New share link created!"
 msgstr "Nouveau lien de partage créé !"
 
-#: app.py:3484
+#: app.py:3451
 #, python-format
 msgid "Share link %(status)s!"
 msgstr "Lien de partage %(status)s!"
 
-#: app.py:3498
+#: app.py:3465
 #, python-format
 msgid "Share link extended by %(days)s days! New expiry: %(expiry)s"
 msgstr "Lien de partage étendu de %(days)s jours! Nouvelle expiration: %(expiry)s"
 
-#: app.py:3509
+#: app.py:3476
 msgid "Share link deleted!"
 msgstr "Lien de partage supprimé !"
 
-#: app.py:3716
+#: app.py:3683
 msgid "Invalid language selection."
 msgstr "Sélection de langue invalide."
 
-#: app.py:3720
+#: app.py:3687
 msgid "Language updated successfully."
 msgstr "Langue mise à jour avec succès !"
 
@@ -666,9 +608,7 @@ msgstr "Aucune image OG trouvée. Entrez une URL de l'image ci-dessous."
 
 #: templates/add_idea.html:106 templates/edit_idea.html:108
 msgid "Error fetching OG image. Enter an image URL below."
-msgstr ""
-"Erreur lors de la récupération de l'image OG. Entrez une URL de l'image "
-"ci-dessous."
+msgstr "Erreur lors de la récupération de l'image OG. Entrez une URL de l'image ci-dessous."
 
 #: templates/add_idea.html:107 templates/edit_idea.html:109
 msgid "Invalid image URL. Please enter a valid URL."
@@ -876,12 +816,8 @@ msgid "Dashboard Overview"
 msgstr "Aperçu du tableau de bord"
 
 #: templates/admin_dashboard.html:9
-msgid ""
-"This is the admin dashboard where you can manage users, configure "
-"settings, and more."
-msgstr ""
-"Ceci est le tableau de bord d'administration où vous pouvez gérer les "
-"utilisateurs, configurer les paramètres, et plus encore."
+msgid "This is the admin dashboard where you can manage users, configure settings, and more."
+msgstr "Ceci est le tableau de bord d'administration où vous pouvez gérer les utilisateurs, configurer les paramètres, et plus encore."
 
 #: templates/advanced.html:3 templates/advanced.html:4
 msgid "Advanced Settings"
@@ -921,9 +857,7 @@ msgstr "Désactivé: L'identité de l'acheteur est toujours affichée"
 
 #: templates/advanced.html:94
 msgid "User choice: Each user decides whether to purchase anonymously"
-msgstr ""
-"Choix de l'utilisateur: chaque utilisateur décide d'acheter de façon "
-"anonyme ou non"
+msgstr "Choix de l'utilisateur: chaque utilisateur décide d'acheter de façon anonyme ou non"
 
 #: templates/advanced.html:97 templates/advanced.html:117
 #: templates/advanced.html:137 templates/advanced.html:299
@@ -945,13 +879,11 @@ msgstr "Bouton de réorganisation"
 
 #: templates/advanced.html:113 templates/advanced.html:133
 #: templates/setup_oidc.html:92 templates/setup_oidc.html:103
-#: templates/setupenv.html:87
 msgid "True"
 msgstr "Actif"
 
 #: templates/advanced.html:114 templates/advanced.html:134
 #: templates/setup_oidc.html:93 templates/setup_oidc.html:104
-#: templates/setupenv.html:88
 msgid "False"
 msgstr "Désactivé"
 
@@ -1024,12 +956,8 @@ msgid "Leave empty to allow anyone to register"
 msgstr "Laisser vide pour permettre à tout le monde de s'inscrire"
 
 #: templates/advanced.html:221
-msgid ""
-"If set, users must provide this code to register. Leave empty for open "
-"registration."
-msgstr ""
-"Si défini, les utilisateurs doivent fournir ce code pour s'inscrire. "
-"Laisser vide pour inscription ouverte."
+msgid "If set, users must provide this code to register. Leave empty for open registration."
+msgstr "Si défini, les utilisateurs doivent fournir ce code pour s'inscrire. Laisser vide pour inscription ouverte."
 
 #: templates/advanced.html:227
 msgid "Save Registration Settings"
@@ -1044,13 +972,8 @@ msgid "Enable Link Sharing Feature"
 msgstr "Activer la fonctionnalité de partage de liens"
 
 #: templates/advanced.html:248
-msgid ""
-"Allow users to create public share links for their gift lists. When "
-"disabled, the \"Share My List\" feature will be hidden from all users."
-msgstr ""
-"Autoriser les utilisateurs à créer des liens de partage public pour leurs"
-" listes de cadeaux. Lorsque cette option est désactivée, la fonction « "
-"Partager ma liste » sera cachée à tous les utilisateurs."
+msgid "Allow users to create public share links for their gift lists. When disabled, the \"Share My List\" feature will be hidden from all users."
+msgstr "Autoriser les utilisateurs à créer des liens de partage public pour leurs listes de cadeaux. Lorsque cette option est désactivée, la fonction « Partager ma liste » sera cachée à tous les utilisateurs."
 
 #: templates/advanced.html:254
 msgid "Save Link Sharing Settings"
@@ -1061,12 +984,8 @@ msgid "Language"
 msgstr "Langue"
 
 #: templates/advanced.html:268
-msgid ""
-"Select the language used throughout the application. This overrides the "
-"browser language."
-msgstr ""
-"Sélectionnez la langue utilisée dans l'application. Cela remplace la "
-"langue du navigateur."
+msgid "Select the language used throughout the application. This overrides the browser language."
+msgstr "Sélectionnez la langue utilisée dans l'application. Cela remplace la langue du navigateur."
 
 #: templates/bought_items.html:7
 msgid "Bought Items"
@@ -1210,12 +1129,8 @@ msgstr "Notification d'idées supprimées"
 
 #: templates/edit_email_settings.html:30
 #, python-brace-format
-msgid ""
-"Sent to a buyer when a gift idea they already bought is deleted. Use "
-"{idea_name} as the only placeholder."
-msgstr ""
-"Envoyé à un acheteur quand une idée cadeau qu'il a déjà acheté est "
-"supprimée. Utilisez {idea_name} comme seul placeholder."
+msgid "Sent to a buyer when a gift idea they already bought is deleted. Use {idea_name} as the only placeholder."
+msgstr "Envoyé à un acheteur quand une idée cadeau qu'il a déjà acheté est supprimée. Utilisez {idea_name} comme seul placeholder."
 
 #: templates/edit_email_settings.html:33 templates/edit_email_settings.html:62
 msgid "Email Subject:"
@@ -1243,12 +1158,8 @@ msgstr "Placeholders disponibles:"
 
 #: templates/edit_email_settings.html:87
 #, python-brace-format
-msgid ""
-"Include {giftee_name} to tell each participant who they are buying for. "
-"Omit it to keep the assignment private until they log in."
-msgstr ""
-"Inclure {giftee_name} dans le corps pour indiquer à chaque participant "
-"qui est son destinataire Secret Santa."
+msgid "Include {giftee_name} to tell each participant who they are buying for. Omit it to keep the assignment private until they log in."
+msgstr "Inclure {giftee_name} dans le corps pour indiquer à chaque participant qui est son destinataire Secret Santa."
 
 #: templates/edit_email_settings.html:95 templates/edit_idea.html:302
 #: templates/manage_groups.html:85 templates/manage_users.html:149
@@ -1261,13 +1172,8 @@ msgid "Test Email Delivery"
 msgstr "Tester l'envoi d'email"
 
 #: templates/edit_email_settings.html:103
-msgid ""
-"Send a test email using the saved SMTP or Mailjet settings. Save any "
-"sender changes before testing."
-msgstr ""
-"Envoyer un email de test en utilisant les paramètres SMTP ou Mailjet "
-"enregistrés. Enregistrez les modifications de l'expéditeur avant de "
-"tester."
+msgid "Send a test email using the saved SMTP or Mailjet settings. Save any sender changes before testing."
+msgstr "Envoyer un email de test en utilisant les paramètres SMTP ou Mailjet enregistrés. Enregistrez les modifications de l'expéditeur avant de tester."
 
 #: templates/edit_email_settings.html:108
 msgid "Test Recipient Address:"
@@ -1346,9 +1252,7 @@ msgstr "Connexion d'invité"
 
 #: templates/login.html:266
 msgid "Enter your guest password to access limited features"
-msgstr ""
-"Entrez votre mot de passe invité pour accéder à des fonctionnalités "
-"limitées"
+msgstr "Entrez votre mot de passe invité pour accéder à des fonctionnalités limitées"
 
 #: templates/login.html:281
 msgid "Guest Password"
@@ -1381,9 +1285,7 @@ msgstr "Veuillez entrer un nouveau nom de groupe."
 
 #: templates/manage_groups.html:10
 msgid "Please select at least one user to assign the new group."
-msgstr ""
-"Veuillez sélectionner au moins un utilisateur à assigner au nouveau "
-"groupe."
+msgstr "Veuillez sélectionner au moins un utilisateur à assigner au nouveau groupe."
 
 #: templates/manage_groups.html:35
 msgid "Add a New Group"
@@ -1902,9 +1804,7 @@ msgstr "Gestionnaire Secret Santa"
 
 #: templates/secret_santa.html:138
 msgid "Create gift exchanges with exclusions and previous years"
-msgstr ""
-"Créez des échanges de cadeaux avec des exclusions et des années "
-"précédentes"
+msgstr "Créez des échanges de cadeaux avec des exclusions et des années précédentes"
 
 #: templates/secret_santa.html:143
 #, python-format
@@ -1957,9 +1857,7 @@ msgstr "+ Ajouter une exclusion"
 
 #: templates/secret_santa.html:194
 msgid "Exclusions work both ways and apply in Generate and Manual mode alike."
-msgstr ""
-"Les exclusions fonctionnent dans les deux sens et s'appliquent en mode "
-"Générer comme en mode Manuel."
+msgstr "Les exclusions fonctionnent dans les deux sens et s'appliquent en mode Générer comme en mode Manuel."
 
 #: templates/secret_santa.html:199
 msgid "Generate"
@@ -1974,14 +1872,8 @@ msgid "Previous years (Optional)"
 msgstr "Années précédentes (facultatif)"
 
 #: templates/secret_santa.html:214
-msgid ""
-"Upload the JSON file(s) downloaded when creating earlier pools, or text "
-"with one \"alice -> bob\" per line. Participants found in the file are "
-"ticked automatically."
-msgstr ""
-"Télécharger le(s) fichier(s) JSON téléchargé(s) lors de la création de "
-"pool, ou du texte avec un \"alice -> bob\" par ligne. Les participants "
-"trouvés dans le fichier sont cochés automatiquement."
+msgid "Upload the JSON file(s) downloaded when creating earlier pools, or text with one \"alice -> bob\" per line. Participants found in the file are ticked automatically."
+msgstr "Télécharger le(s) fichier(s) JSON téléchargé(s) lors de la création de pool, ou du texte avec un \"alice -> bob\" par ligne. Les participants trouvés dans le fichier sont cochés automatiquement."
 
 #: templates/secret_santa.html:221
 msgid "If impossible, ignore the oldest uploaded years"
@@ -2000,13 +1892,8 @@ msgid "Gives to"
 msgstr "Donne à"
 
 #: templates/secret_santa.html:242
-msgid ""
-"Tip: click a person on the graph to pick the giver, then click their "
-"receiver. Click the same person again to cancel."
-msgstr ""
-"Astuce : cliquez sur une personne sur le graphique pour choisir le "
-"donneur, puis cliquez sur son destinataire. Cliquez à nouveau sur la même"
-" personne pour annuler."
+msgid "Tip: click a person on the graph to pick the giver, then click their receiver. Click the same person again to cancel."
+msgstr "Astuce : cliquez sur une personne sur le graphique pour choisir le donneur, puis cliquez sur son destinataire. Cliquez à nouveau sur la même personne pour annuler."
 
 #: templates/secret_santa.html:246
 msgid "Clear all"
@@ -2045,12 +1932,8 @@ msgid "Created"
 msgstr "Créé"
 
 #: templates/secret_santa.html:302
-msgid ""
-"Remove this pool from the users view? Download its file first if you "
-"still need the pairings."
-msgstr ""
-"Retirer ce pool de la vue des utilisateurs? Téléchargez d'abord son "
-"fichier si vous avez toujours besoin des appairages."
+msgid "Remove this pool from the users view? Download its file first if you still need the pairings."
+msgstr "Retirer ce pool de la vue des utilisateurs? Téléchargez d'abord son fichier si vous avez toujours besoin des appairages."
 
 #: templates/secret_santa.html:315
 msgid "No pools yet"
@@ -2074,9 +1957,7 @@ msgstr "Sélectionnez au moins 2 participants"
 
 #: templates/secret_santa.html:333
 msgid "Pool name can only contain letters, numbers, dashes and underscores"
-msgstr ""
-"Le nom du pool ne peut contenir que des lettres, chiffres, tirets et "
-"tirets du bas"
+msgstr "Le nom du pool ne peut contenir que des lettres, chiffres, tirets et tirets du bas"
 
 #: templates/secret_santa.html:334
 msgid "has no possible gift recipients"
@@ -2112,9 +1993,7 @@ msgstr "Sélectionnez au moins 2 participants pour construire le graphique."
 
 #: templates/secret_santa.html:342
 msgid "Click a person to pick the giver, then click the receiver."
-msgstr ""
-"Cliquez sur une personne pour choisir le donneur, puis cliquez sur le "
-"destinataire."
+msgstr "Cliquez sur une personne pour choisir le donneur, puis cliquez sur le destinataire."
 
 #: templates/secret_santa.html:343
 msgid "Selected:"
@@ -2162,15 +2041,15 @@ msgstr "Instructions:"
 msgid "Setup OIDC Configuration"
 msgstr "Configuration OIDC"
 
-#: templates/setup_oidc.html:23 templates/setupenv.html:55
+#: templates/setup_oidc.html:23
 msgid "OIDC Server Metadata URL:"
 msgstr "URL des métadonnées du serveur OIDC :"
 
-#: templates/setup_oidc.html:33 templates/setupenv.html:60
+#: templates/setup_oidc.html:33
 msgid "OIDC Logout URL:"
 msgstr "URL de déconnexion OIDC :"
 
-#: templates/setup_oidc.html:43 templates/setupenv.html:65
+#: templates/setup_oidc.html:43
 msgid "Primary OIDC Field:"
 msgstr "Champ principal OIDC :"
 
@@ -2178,7 +2057,7 @@ msgstr "Champ principal OIDC :"
 msgid "Enter the primary OIDC field"
 msgstr "Entrez le champ OIDC principal"
 
-#: templates/setup_oidc.html:54 templates/setupenv.html:70
+#: templates/setup_oidc.html:54
 msgid "Secondary OIDC Field:"
 msgstr "Champ OIDC secondaire :"
 
@@ -2186,15 +2065,15 @@ msgstr "Champ OIDC secondaire :"
 msgid "Enter the secondary OIDC field"
 msgstr "Entrez le champ OIDC secondaire"
 
-#: templates/setup_oidc.html:65 templates/setupenv.html:75
+#: templates/setup_oidc.html:65
 msgid "Primary DB Field:"
 msgstr "Champ principal de la base de données :"
 
-#: templates/setup_oidc.html:77 templates/setupenv.html:80
+#: templates/setup_oidc.html:77
 msgid "Secondary DB Field:"
 msgstr "Champ secondaire de la base de données :"
 
-#: templates/setup_oidc.html:89 templates/setupenv.html:85
+#: templates/setup_oidc.html:89
 msgid "Enable Auto Registration:"
 msgstr "Activer l'inscription automatique:"
 
@@ -2220,9 +2099,7 @@ msgstr "Nom complet:"
 
 #: templates/setup_profile.html:38
 msgid "Password is not required because default login is disabled."
-msgstr ""
-"Le mot de passe n'est pas requis car la connexion par défaut est "
-"désactivée."
+msgstr "Le mot de passe n'est pas requis car la connexion par défaut est désactivée."
 
 #: templates/setup_profile.html:56
 msgid "Generated Avatar"
@@ -2252,103 +2129,17 @@ msgstr "Configuration de l'administrateur"
 msgid "Create Admin Account"
 msgstr "Créer le compte administrateur"
 
-#: templates/setupenv.html:6
-msgid "Environment Setup"
-msgstr "Configuration de l'environnement"
-
-#: templates/setupenv.html:14
-msgid "Environment Variable Setup"
-msgstr "Configuration des variables d'environnement"
-
-#: templates/setupenv.html:19
-msgid "System Email:"
-msgstr "Email du système:"
-
-#: templates/setupenv.html:20
-msgid "System Email"
-msgstr "Email du système"
-
-#: templates/setupenv.html:24
-msgid "SMTP Host:"
-msgstr "Hôte SMTP:"
-
-#: templates/setupenv.html:29
-msgid "SMTP Port:"
-msgstr "Port SMTP:"
-
-#: templates/setupenv.html:36
-msgid "Use TLS"
-msgstr "Utiliser TLS"
-
-#: templates/setupenv.html:40
-msgid "Use SSL"
-msgstr "Utiliser SSL"
-
-#: templates/setupenv.html:45
-msgid "SMTP Username:"
-msgstr "Nom d'utilisateur SMTP:"
-
-#: templates/setupenv.html:46
-msgid "SMTP Username"
-msgstr "Nom d'utilisateur SMTP"
-
-#: templates/setupenv.html:50
-msgid "Delete Days:"
-msgstr "Jours avant supression:"
-
-#: templates/setupenv.html:51
-msgid "Default: 30"
-msgstr "Par défaut: 30"
-
-#: templates/setupenv.html:56
-msgid "OIDC Server Metadata URL"
-msgstr "URL des métadonnées du serveur OIDC"
-
-#: templates/setupenv.html:61
-msgid "OIDC Logout URL"
-msgstr "URL de déconnexion OIDC"
-
-#: templates/setupenv.html:66 templates/setupenv.html:76
-msgid "Default: email"
-msgstr "Default: email"
-
-#: templates/setupenv.html:71
-msgid "Default: preferred_username"
-msgstr "Par défaut: nom d'utilisateur préféré"
-
-#: templates/setupenv.html:81
-msgid "Default: username"
-msgstr "Par défaut: nom d'utilisateur"
-
-#: templates/setupenv.html:94
-msgid "Save Configuration"
-msgstr "Enregistrer la configuration"
-
-#: templates/setupenv.html:95
-msgid "Skip for Now"
-msgstr "Ignorer pour l'instant"
-
-#: templates/setupenv.html:96
-msgid "You can configure these settings later in the parameters section."
-msgstr ""
-"Vous pourrez configurer ces paramètres plus tard dans la section "
-"paramètres."
-
 #: templates/shared_list_expired.html:6 templates/shared_list_expired.html:12
 msgid "Share Link Expired"
 msgstr "Lien de partage expiré"
 
 #: templates/shared_list_expired.html:14
 msgid "This share link has either expired or been deactivated by the list owner."
-msgstr ""
-"Ce lien de partage a expiré ou a été désactivé par le propriétaire de la "
-"liste."
+msgstr "Ce lien de partage a expiré ou a été désactivé par le propriétaire de la liste."
 
 #: templates/shared_list_expired.html:17
 msgid "Please contact the list owner if you need access to this gift list."
-msgstr ""
-"Veuillez contacter le propriétaire de la liste si vous avez besoin "
-"d'accéder à cette liste de cadeaux."
+msgstr "Veuillez contacter le propriétaire de la liste si vous avez besoin d'accéder à cette liste de cadeaux."
 
 #: templates/shared_list_public.html:6 templates/shared_list_public.html:201
 #, python-format
