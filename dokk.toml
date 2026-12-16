@@ -1,6 +1,6 @@
 title = "GiftManager"
 description = "Self-hosted, family-oriented gift lists for coordinating gifts, purchases, and Secret Santa exchanges."
-site_url = "https://icbestca.github.io/giftmanager/"
+site_url = "https://gift.icbest.ca/"
 content_dir = "docs"
 out_dir = ".dokk/build"
 lang = "en"
