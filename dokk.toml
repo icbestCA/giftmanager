@@ -1,0 +1,79 @@
+title = "GiftManager"
+description = "Self-hosted, family-oriented gift lists for coordinating gifts, purchases, and Secret Santa exchanges."
+site_url = "https://icbestca.github.io/giftmanager/"
+content_dir = "docs"
+out_dir = ".dokk/build"
+lang = "en"
+
+[theme]
+style = "luma"
+base = "mist"
+color = "sky"
+
+[links]
+github = "https://github.com/icbestCA/test-dokk"
+edit_url = "https://github.com/icbestCA/test-dokk/edit/main/docs/{path}"
+
+[search]
+enabled = true
+
+[llms]
+enabled = true              # writes llms.txt and llms-full.txt for AI tools
+
+[footer]
+text = "GiftManager, an ICBest product"  # an optional line at the bottom of every page
+credit = true               # "Built with dokk"; false hides it
+
+[[sidebar]]
+label = "Overview"
+items = ["index.md"]
+
+[[sidebar]]
+label = "Getting started"
+items = [
+  "getting-started/installation.md",
+  "getting-started/configuration.md",
+  "getting-started/setup.md",
+  "getting-started/backups.md",
+]
+
+[[sidebar]]
+label = "Using GiftManager"
+items = [
+  "features/authentication.md",
+  "features/gift-ideas.md",
+  "features/my-ideas.md",
+  "features/bought-items.md",
+  "features/users.md",
+  "features/families.md",
+  "features/guest-accounts.md",
+  "features/shared-lists.md",
+  "features/public-links.md",
+  "features/secret-santa.md",
+]
+
+[[sidebar]]
+label = "Administration"
+items = [
+  "administration/admin-dashboard.md",
+  "administration/email.md",
+  "administration/login-settings.md",
+  "administration/oidc.md",
+  "administration/deletion.md",
+  "administration/advanced.md",
+]
+
+[[sidebar]]
+label = "Reference"
+items = [
+  "reference/data-model.md",
+  "reference/routes.md",
+]
+
+[[sidebar]]
+label = "Links"
+items = [
+  { label = "Source code", link = "https://github.com/icbestCA/giftmanager" },
+  { label = "Docker Hub", link = "https://hub.docker.com/r/icbest/giftmanager" },
+  { label = "Live demo", link = "https://giftmanagerdemo.pages.dev/" },
+]
